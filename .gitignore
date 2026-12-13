@@ -20,7 +20,7 @@ dist/
 data/
 runs/
 features/
-*checkpoints/
+*checkpoints
 *.ckpt
 *.npy
 *.pt
