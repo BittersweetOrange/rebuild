@@ -2,7 +2,7 @@ import os
 import subprocess
 from pathlib import Path
 import shutil
-import gdown
+import zipfile
 from typing import Dict, List, Union
 
 import habitat_sim
@@ -66,17 +66,28 @@ def main(config: DictConfig) -> None:
     os.environ["HABITAT_SIM_LOG"] = "quiet"
     os.makedirs(config.data_paths.vlmaps_data_dir, exist_ok=True)
     dataset_dir = Path(config.data_paths.vlmaps_data_dir)
-    os.makedirs(dataset_dir, exist_ok=True)
-    zip_filepath = dataset_dir / "vlmaps_dataset.zip"
+
+    # The dataset metadata zip (poses.txt + navigation task json) is already available
+    # locally, so we skip the gdown download. The local file is a regular zip archive,
+    # not a tar.gz, so we extract it with zipfile instead of tar.
+    zip_filepath = Path("/root/workspace/vlmaps_dataset.zip")
     if not zip_filepath.exists():
-        gdown.download(
-            "https://drive.google.com/file/d/1KaRi1VnY7C_TT1WckDWxHvP4v3MTNu1a/view?usp=sharing",
-            zip_filepath.as_posix(),
-            fuzzy=True,
-        )
-    # subprocess.run(["unzip", zip_filepath.as_posix(), "-d", dataset_dir.parent.as_posix()])
-    subprocess.run(["tar", "zxvf", zip_filepath.as_posix(), "--strip-components=1", "-C", dataset_dir.as_posix()])
-    subprocess.run(["rm", zip_filepath.as_posix()])
+        raise FileNotFoundError(f"Dataset zip not found: {zip_filepath}")
+
+    # Extract the zip, stripping the top-level "vlmaps_dataset/" directory so that the
+    # scene folders land directly under vlmaps_data_dir.
+    with zipfile.ZipFile(zip_filepath) as zf:
+        for member in zf.namelist():
+            parts = member.split("/", 1)
+            if len(parts) < 2 or not parts[1]:
+                continue  # skip the top-level directory entry itself
+            target = dataset_dir / parts[1]
+            if member.endswith("/"):
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(member) as src, open(target, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
 
     data_dirs = sorted([x for x in dataset_dir.iterdir() if x.is_dir()])
     if config.scene_names:
