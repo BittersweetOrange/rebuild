@@ -1,0 +1,42 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ===== IDE / OS =====
+*.DS_Store
+.idea/
+.vscode/
+
+# ===== 数据 / 模型权重（大文件，不提交）=====
+data/
+runs/
+features/
+*checkpoints/
+*.ckpt
+*.npy
+*.pt
+*.pth
+*.h5df
+images/
+graphs/
+distance_prediction
+outputs/
+*logs/
+wandb/
+
+# ===== 生成的中间特征文件 =====
+*obj_names_features.txt
+*place_names_features.txt
+
+# ===== 媒体 =====
+rgb.mp4
+depth.mp4
