@@ -228,7 +228,9 @@ def _make_pretrained_clip_vitl16_384(
     else:
         device = "cpu"
     clip_pretrained, _ = clip.load("ViT-B/32", device=device, jit=False)
-    model = timm.create_model("vit_large_patch16_384", pretrained=pretrained)
+    # Skip the redundant timm pretrained download: the LSeg checkpoint
+    # demo_e200.ckpt already contains the full ViT-L/16 backbone weights.
+    model = timm.create_model("vit_large_patch16_384", pretrained=False)
 
     hooks = [5, 11, 17, 23] if hooks == None else hooks
     
@@ -253,7 +255,7 @@ def _make_pretrained_clipRN50x16_vitl16_384(
     else:
         device = "cpu"
     clip_pretrained, _ = clip.load("RN50x16", device=device, jit=False)
-    model = timm.create_model("vit_large_patch16_384", pretrained=pretrained)
+    model = timm.create_model("vit_large_patch16_384", pretrained=False)
 
     hooks = [5, 11, 17, 23] if hooks == None else hooks
     
