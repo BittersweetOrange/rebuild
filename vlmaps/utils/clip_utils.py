@@ -135,6 +135,8 @@ def get_text_feats(in_text, clip_model, clip_feat_dim, batch_size=64):
         text_tokens = clip.tokenize(in_text).cuda()
     elif torch.backends.mps.is_available():
         text_tokens = clip.tokenize(in_text).to("mps")
+    else:
+        text_tokens = clip.tokenize(in_text)
     text_id = 0
     text_feats = np.zeros((len(in_text), clip_feat_dim), dtype=np.float32)
     while text_id < len(text_tokens):  # Batched inference.
